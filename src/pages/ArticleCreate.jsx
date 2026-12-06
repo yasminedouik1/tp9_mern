@@ -6,13 +6,10 @@ export default function ArticleCreate() {
   const [titre, setTitre] = useState('');
   const [categorie, setCategorie] = useState('IA & Securite');
   const [contenu, setContenu] = useState('');
-  // TODO (ETAPE 2) : Ajouter un etat const [loadingAI, setLoadingAI] = useState(false);
+  const [ton, setTon] = useState('academique');          // <-- Défi 1
+  const [loadingAI, setLoadingAI] = useState(false);
   const [erreur, setErreur] = useState('');
   const navigate = useNavigate();
-  const [loadingAI, setLoadingAI] = useState(false);
-
-  // TODO (ETAPE 2) : Implementer handleGenererIA() qui appelle api.post('/ai/draft', { titre })
-  // et remplit setContenu(res.data.brouillon)
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -24,7 +21,6 @@ export default function ArticleCreate() {
     }
   };
 
-
   const handleGenererIA = async () => {
     if (!titre.trim()) {
       return setErreur('Saisissez d’abord un titre.');
@@ -34,20 +30,16 @@ export default function ArticleCreate() {
       setErreur('');
       setLoadingAI(true);
 
-      // L’intercepteur Axios (Séance 8) lit store.getState().auth.token automatiquement !
-      const res = await api.post('/ai/draft', { titre });
+      // L’intercepteur Axios (Séance 8) ajoute le Bearer automatiquement
+      const res = await api.post('/ai/draft', { titre, ton });   // <-- ton envoyé
 
       setContenu(res.data.brouillon);
-
     } catch (err) {
-      setErreur(
-        err.response?.data?.message || 'Erreur assistant Gemini.'
-      );
+      setErreur(err.response?.data?.message || 'Erreur assistant Gemini.');
     } finally {
       setLoadingAI(false);
     }
   };
-
 
   return (
     <div style={{ maxWidth: '640px', margin: '0 auto', background: 'white', padding: '26px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
@@ -62,7 +54,7 @@ export default function ArticleCreate() {
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <input
           type="text"
-          placeholder="Sujet / Titre de l article"
+          placeholder="Sujet / Titre de l'article"
           required
           value={titre}
           onChange={(e) => setTitre(e.target.value)}
@@ -79,21 +71,37 @@ export default function ArticleCreate() {
             <option value="DevOps">DevOps &amp; Cloud</option>
             <option value="Architecture">Architecture MERN</option>
           </select>
-          <button type=" button " onClick={handleGenererIA} disabled={loadingAI} >
-            {loadingAI ? 'Generation Gemini ... ' : 'Generer brouillon ( Gemini )'}
-          </ button >
-          {/* TODO (ETAPE 2) : Ajouter le bouton "Generer brouillon (Gemini)" lie a handleGenererIA */}
+
+          {/* Défi 1 : menu déroulant du ton */}
+          <select
+            value={ton}
+            onChange={(e) => setTon(e.target.value)}
+            style={{ padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+          >
+            <option value="academique">Académique</option>
+            <option value="vulgarisation">Vulgarisation</option>
+            <option value="synthetique">Synthétique</option>
+          </select>
+
+          <button
+            type="button"
+            onClick={handleGenererIA}
+            disabled={loadingAI}
+            style={{ padding: '10px 14px', borderRadius: '6px', border: 'none', background: '#6d28d9', color: 'white', fontWeight: 'bold', cursor: 'pointer' }}
+          >
+            {loadingAI ? 'Génération Gemini...' : 'Générer brouillon (Gemini)'}
+          </button>
         </div>
 
         <textarea
           rows={6}
-          placeholder="Contenu de l article..."
+          placeholder="Contenu de l'article..."
           required
           value={contenu}
           onChange={(e) => setContenu(e.target.value)}
           style={{ padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
         />
-        <button type="submit" className="btn-primary">Publier l article</button>
+        <button type="submit" className="btn-primary">Publier l'article</button>
       </form>
     </div>
   );

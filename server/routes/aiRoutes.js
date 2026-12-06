@@ -10,7 +10,7 @@ const router = express.Router();
 // 1. POST /api/ai/draft
 // Protégée par le middleware JWT protect de la Séance 8
 router.post('/draft', protect, async (req, res) => {
-  const { titre } = req.body;
+  const { titre, ton } = req.body;
 
   if (!titre || titre.trim().length < 3) {
     return res.status(400).json({
@@ -19,7 +19,7 @@ router.post('/draft', protect, async (req, res) => {
   }
 
   try {
-    const brouillon = await genererBrouillon(titre.trim());
+    const brouillon = await genererBrouillon(titre.trim(), ton);
 
     res.status(200).json({ brouillon });
   } catch (err) {
