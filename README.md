@@ -1,23 +1,38 @@
-# MERN Seance 9 — Archive de Rattrapage (Pour Absents de la Seance 8)
+# Polytech MERN + Gemini
 
-> **Etudiants presents a la Seance 8 :** continuez directement sur **votre propre projet de la Seance 8**
-> en executant `npm install @google/genai dotenv mongoose` et en suivant le guide
-> `S9_Seance_Interactive.pdf` pas a pas.
->
-> **Etudiants absents a la Seance 8 :** utilisez ce dossier starter qui reprend la base S8 (Redux + JWT) prete a demarrer.
+Application MERN (React + Redux Toolkit, Express, JWT) avec assistant
+Google Gemini isolé côté serveur (pattern BFF).
 
-## Etape 0 : Cle API Google Gemini 100% Gratuite (Free Tier — sans carte bancaire)
-1. Ouvrez https://aistudio.google.com/apikey avec un compte Google (Gmail).
-2. Cliquez sur **Create API key** -> *Create API key in new project*, puis copiez la cle (`AIzaSy...`).
-3. Copiez `.env.example` en `.env` a la racine et collez :
-   ```env
-   GEMINI_API_KEY=AIzaSy...
-   GEMINI_MODEL=gemini-3.5-flash-lite
-   ```
-   *(Modele `gemini-3.5-flash-lite` = 100% gratuit sur le Free Tier, rapide et compatible JSON structure. Sans cle, mode demo hors-ligne automatique.)*
+## URLs en production
 
-## Vos Missions (suivez S9_Seance_Interactive.pdf)
-1. **Creer manuellement** `server/services/geminiService.js` (`gemini-3.5-flash-lite`, prompt structure 5 piliers + JSON `response_format`).
-2. **Creer manuellement le routeur IA** `server/routes/aiRoutes.js` (`POST /draft` + `POST /summarize`) et le monter dans `server/server.js` via `app.use('/api/ai', aiRoutes)`.
-3. **Connecter les 2 pages React** (`src/pages/ArticleCreate.jsx` et `src/pages/ArticleDetail.jsx`).
-4. **Preparer et deployer en Cloud** (`VITE_API_URL`, `vercel.json`, `CORS_ORIGINS`, `/api/health`, GitHub -> Atlas -> Render -> Vercel).
+| Service | URL |
+|---------|-----|
+| Front-end (Vercel) | https://tp9-mern.vercel.app |
+| API (Render) | https://tp9-mern.onrender.com |
+| Sonde de santé | https://tp9-mern.onrender.com/api/health |
+
+> L'API est hébergée sur le plan gratuit de Render : le premier appel
+> après inactivité peut prendre 30 à 60 secondes.
+
+## Architecture
+
+- **Vercel** : bundle statique React, réécriture SPA via `vercel.json`.
+- **Render** : API Express (`node server/server.js`).
+- **MongoDB Atlas** : cluster M0 gratuit.
+- **Google Gemini** : modèle `gemini-3.5-flash-lite`, appelé uniquement
+  par le serveur (clé jamais exposée au navigateur).
+
+## Variables d'environnement
+
+| Variable | Où | Rôle |
+|----------|-----|------|
+| `MONGO_URI` | Render | Chaîne de connexion Atlas |
+| `JWT_SECRET` | Render | Signature des jetons |
+| `GEMINI_API_KEY` | Render | Clé Google AI Studio |
+| `CORS_ORIGINS` | Render | Origines autorisées |
+| `VITE_API_URL` | Vercel | URL publique de l'API |
+
+
+## Compte de test
+
+Aucun mot de passe réel dans ce fichier.
