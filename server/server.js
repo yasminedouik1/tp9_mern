@@ -9,7 +9,7 @@ import aiRoutes from './routes/aiRoutes.js';
 
 
 const app = express();
-app.set('trust proxy', 1);
+app.set('trust proxy', 2);
 
 app.get('/api/ip', (req, res) => {
   res.json({ ip: req.ip, xff: req.headers['x-forwarded-for'] });
