@@ -11,9 +11,6 @@ import aiRoutes from './routes/aiRoutes.js';
 const app = express();
 app.set('trust proxy', 3);
 
-app.get('/api/ip', (req, res) => {
-  res.json({ ip: req.ip, xff: req.headers['x-forwarded-for'] });
-});
 
 const PORT = process.env.PORT || 5000;
 // 1. Configuration CORS : autoriser uniquement les origines définies
