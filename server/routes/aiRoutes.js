@@ -5,11 +5,11 @@ import {
   resumerArticle
 } from '../services/geminiService.js';
 
+import { aiDraftLimiter } from '../middleware/rateLimiter.js';
+
 const router = express.Router();
 
-// 1. POST /api/ai/draft
-// Protégée par le middleware JWT protect de la Séance 8
-router.post('/draft', protect, async (req, res) => {
+router.post('/draft', protect, aiDraftLimiter, async (req, res) => {
   const { titre, ton } = req.body;
 
   if (!titre || titre.trim().length < 3) {
