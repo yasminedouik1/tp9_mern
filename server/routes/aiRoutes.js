@@ -9,7 +9,7 @@ import { aiDraftLimiter } from '../middleware/rateLimiter.js';
 
 const router = express.Router();
 
-router.post('/draft', protect, aiDraftLimiter, async (req, res) => {
+router.post('/draft', aiDraftLimiter,protect, async (req, res) => {
   const { titre, ton } = req.body;
 
   if (!titre || titre.trim().length < 3) {
